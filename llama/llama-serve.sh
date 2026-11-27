@@ -54,6 +54,20 @@ if [ ! -w "$socket_dir" ]; then
     exit 1
 fi
 
+# Refuse to start if another user's server already owns the socket.
+# unlink-early (below) deletes whatever is at that path without checking,
+# so without this a second start silently hijacks a running session.
+# A live listener accepts the connection; a stale socket file refuses it.
+if [ -S "$LLM_SOCKET" ]; then
+    if socat -u /dev/null UNIX-CONNECT:"$LLM_SOCKET" >/dev/null 2>&1; then
+        owner="$(stat -c '%U' "$LLM_SOCKET" 2>/dev/null || echo unknown)"
+        echo "error: a server is already listening on $LLM_SOCKET (owner: $owner)" >&2
+        echo "       connect to it instead, or stop it first" >&2
+        exit 1
+    fi
+    echo "note: removing stale socket at $LLM_SOCKET" >&2
+fi
+
 llama_pid=""
 socat_pid=""
 
@@ -78,7 +92,7 @@ llama_pid=$!
 # socket left behind by an unclean shutdown.
 echo "bridging $LLM_SOCKET -> 127.0.0.1:$LLAMA_PORT"
 socat \
-    UNIX-LISTEN:"$LLM_SOCKET",fork,mode=0600,unlink-early \
+    UNIX-LISTEN:"$LLM_SOCKET",fork,mode=0660,unlink-early \
     TCP:127.0.0.1:"$LLAMA_PORT" &
 socat_pid=$!
 
