@@ -7,7 +7,8 @@ From: {{ BASE_IMAGE }}
 %arguments
     BASE_IMAGE=/scratch/spahlmar/containers/fnc-data.sif
     OPENCODE_VERSION=1.18.25
-    OPENCODE_INSTALLER_SHA256=fc3c1b2123f49b6df545a7622e5127d21cd794b15134fc3b66e1ca49f7fb297e
+    OPENCODE_RELEASE_SHA256=58a3729a6f3432dd6d2917fcc4a949788891a035818646ad480e12c947f56e78
+    OPENCODE_ASSET="opencode-linux-x64.tar.gz" 
     NODE_MAJOR=24
     CONTEXT7_MCP_VERSION=4.0.4
 
@@ -57,13 +58,13 @@ From: {{ BASE_IMAGE }}
 
     # --- OpenCode (checksum-verified official installer) -------------------
     echo "Installing OpenCode version: {{ OPENCODE_VERSION }}"
-    curl -fsSL https://opencode.ai/install -o /tmp/install-opencode.sh
-    echo "{{ OPENCODE_INSTALLER_SHA256 }}  /tmp/install-opencode.sh" | sha256sum -c -
-    bash /tmp/install-opencode.sh --version "{{ OPENCODE_VERSION }}" --no-modify-path
-    rm -f /tmp/install-opencode.sh
-    install -m 0755 /root/.opencode/bin/opencode /usr/local/bin/opencode
-    rm -rf /root/.opencode
-
+    mkdir -p /tmp/oc && cd /tmp/oc
+    curl -fsSL -O "https://github.com/anomalyco/opencode/releases/download/v{{ OPENCODE_VERSION }}/{{ OPENCODE_ASSET }}"
+    echo "{{ OPENCODE_RELEASE_SHA256 }}  {{ OPENCODE_ASSET }}" | sha256sum -c -
+    tar -xzf "{{ OPENCODE_ASSET }}"
+    install -Dm755 opencode /usr/local/bin/opencode
+    cd / && rm -rf /tmp/oc
+    
     # --- MCP servers -------------------------------------------------------
     npm install -g @upstash/context7-mcp@{{ CONTEXT7_MCP_VERSION }}
     npm cache clean --force
