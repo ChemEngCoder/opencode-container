@@ -10,7 +10,7 @@ Bootstrap: localimage
 From: {{ BASE_IMAGE }}
 
 %arguments
-    BASE_IMAGE=/scratch/containers/fnc-frag.sif
+    BASE_IMAGE=/scratch/containers/pytorch_25.06-py3_uv.sif
     OPENCODE_VERSION=1.18.25
     OPENCODE_RELEASE_SHA256=58a3729a6f3432dd6d2917fcc4a949788891a035818646ad480e12c947f56e78
     OPENCODE_ASSET="opencode-linux-x64.tar.gz" 

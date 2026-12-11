@@ -38,6 +38,11 @@ if [ -n "${SPLIT_MODE:-}" ]; then
     SPLIT_ARGS="--split-mode ${SPLIT_MODE} --tensor-split ${TENSOR_SPLIT:-1,1} --fit off"
 fi
 
+MMAP_ARGS=""
+if [ -n "${MMPROJ_GGUF:-}" ]; then
+    MMAP_ARGS="--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU"
+    echo "MMAP ARGS Initiated: ${MMAP_ARGS}"
+fi
 
 if [ ! -f "$LLAMA_MODEL" ]; then
     echo "error: model not found at $LLAMA_MODEL (check the --bind for MODEL_DIR)" >&2
@@ -83,8 +88,8 @@ echo "starting $LLAMA_BIN on 127.0.0.1:$LLAMA_PORT (private loopback)"
     --host 127.0.0.1 \
     --port "$LLAMA_PORT" \
     --ctx-size "$LLAMA_CTX" \
-    --n-gpu-layers "$LLAMA_NGL" \
     ${SPLIT_ARGS} \
+    ${MMAP_ARGS} \
     --alias local-model &
 llama_pid=$!
 

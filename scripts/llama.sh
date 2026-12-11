@@ -7,6 +7,12 @@ if [ -n "${SPLIT_MODE:-}" ]; then
     SPLIT_ARGS+=(--env "TENSOR_SPLIT=1,1")
 fi
 
+# Set mmap args for Qwen 4
+MMAP_ARGS=()
+if [ -n "${MMPROJ_GGUF:-}" ]; then
+    MMAP_ARGS+=(--env "MMPROJ_GGUF={MMPROJ_GGUF}")
+fi
+
 # Run apptainer
 apptainer exec --nv \
     --net --network none \
