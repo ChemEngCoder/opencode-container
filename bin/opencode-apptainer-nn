@@ -227,6 +227,28 @@ fi
 if [ -n "${OPENCODE_TEST_DATA:-}" ]; then
     DATA_ARGS+=(--bind "$OPENCODE_TEST_DATA:/workspace/tests/data:ro")
 fi
+if [ -n "${OPENCODE_BENCHMARK_DATA:-}" ]; then
+    DATA_ARGS+=(--bind "$OPENCODE_BENCHMARK_DATA:/workspace/benchmarks/data/raw:ro")
+fi
+
+# --- packages --------------------------------------------------------------------
+# Adding data args if present
+
+PKG_ARGS=()
+
+# Iterate over environment variables starting with PKG_
+for var_name in $(compgen -v OPENCODE_PKG_ | sort); do
+    host_path="${!var_name}"
+    if [ -n "$host_path" ]; then
+        # Derive target name from variable suffix, e.g. PKG_DIR1 -> dir1 (or keep exact suffix)
+        pkg_name="${var_name#OPENCODE_PKG_}"
+        pkg_name="${pkg_name,,}" # optional: lowercase, e.g., DIR1 -> dir1
+        mount_spec="${host_path}:/packages/${pkg_name}:ro"
+
+        PKG_ARGS+=(--bind "$mount_spec")
+        echo "Binding package into /packages: $mount_spec"
+    fi
+done
 
 # --- run --------------------------------------------------------------------
 # Security posture, versus the docker/podman flags this replaces:
@@ -251,6 +273,7 @@ set +e
     ${GPU_ARGS[@]+"${GPU_ARGS[@]}"} \
     ${GIT_ARGS[@]+"${GIT_ARGS[@]}"} \
     ${ENV_ARGS[@]+"${ENV_ARGS[@]}"} \
+    ${PKG_ARGS[@]+"${PKG_ARGS[@]}"} \
     "$SIF" "$@"
 status=$?
 set -e
