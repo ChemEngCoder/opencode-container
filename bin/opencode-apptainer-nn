@@ -231,7 +231,7 @@ if [ -n "${OPENCODE_BENCHMARK_DATA:-}" ]; then
     DATA_ARGS+=(--bind "$OPENCODE_BENCHMARK_DATA:/workspace/benchmarks/data/raw:ro")
 fi
 if [ -n "${OPENCODE_BENCHMARK_RESULTS:-}" ]; then
-    DATA_ARGS+=(--bind "OPENCODE_BENCHMARK_RESULTS:/workspace/benchmarks/results:rw")
+    DATA_ARGS+=(--bind "$OPENCODE_BENCHMARK_RESULTS:/workspace/benchmarks/results:rw")
 fi
 
 # --- packages --------------------------------------------------------------------
